@@ -9,12 +9,14 @@ builder.Services.AddSingleton(provider =>
     new GradingService.GradingServiceClient(
         provider.GetRequiredService<GrpcChannel>()));
 var app = builder.Build();
+var nextSubmissionId = 1000;
 app.MapGet("/", () => $"Submission.GrpcApi dang chay. POST /api/submissions -> gRPC {gradingUrl}");
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
     GradingService.GradingServiceClient gradingClient) =>
 {
-    var submission = new StoredSubmission(1001, request.AssignmentId,
+    var id = Interlocked.Increment(ref nextSubmissionId);
+    var submission = new StoredSubmission(id, request.AssignmentId,
         request.StudentId, request.AnswerText);
     try
     {
@@ -29,6 +31,23 @@ app.MapPost("/api/submissions", async (
             deadline: DateTime.UtcNow.AddSeconds(3));
         return Results.Ok(new SubmissionResult(submission.SubmissionId,
             reply.Score, reply.Feedback, reply.Grader));
+    }
+    catch (RpcException ex)
+    {
+        return Results.Problem(title: "Dich vu cham bai khong phan hoi",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}", statusCode: 503);
+    }
+});
+app.MapGet("/api/submissions/{studentId}/history", async (
+    string studentId,
+    GradingService.GradingServiceClient gradingClient) =>
+{
+    try
+    {
+        var reply = await gradingClient.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3));
+        return Results.Ok(reply);
     }
     catch (RpcException ex)
     {
