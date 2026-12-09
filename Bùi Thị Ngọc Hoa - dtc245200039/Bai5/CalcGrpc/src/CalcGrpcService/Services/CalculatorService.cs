@@ -15,18 +15,21 @@ public class CalculatorService : Calculator.CalculatorBase
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Khong the chia cho 0."));
         return Task.FromResult(new CalcReply { Result = request.A / request.B });
     }
-    public override async Task MultiplicationTable(TableRequest request, IServerStreamWriter<TableRow> responseStream, ServerCallContext context)
+    public override async Task MultiplicationTable(
+        TableRequest request,
+        IServerStreamWriter<TableRow> responseStream,
+        ServerCallContext context)
     {
-        for (int i = 1; i <= 10; i++)
+        for (var i = 1; i <= 10; i++)
         {
-            if (context.CancellationToken.IsCancellationRequested) break;
+            var lineText = $"{request.Number} x {i} = {request.Number * i}";
             await responseStream.WriteAsync(new TableRow
             {
                 Step = i,
-                Line = $"{request.Number} x {i} = {request.Number * i}"
+                Line = lineText
             });
-            if (request.DelayMs > 0)
-                await Task.Delay(request.DelayMs, context.CancellationToken);
+            Console.WriteLine($"[Server] da gui dong {i}: {lineText}");
+            await Task.Delay(request.DelayMs, context.CancellationToken);
         }
     }
 }

@@ -12,8 +12,7 @@ var addReply = await client.AddAsync(new CalcRequest { A = 10, B = 20 });
 Console.WriteLine($"Add(10, 20) = {addReply.Result}");
 var mulReply = await client.MultiplyAsync(new CalcRequest { A = 7, B = 8 });
 Console.WriteLine($"Multiply(7, 8) = {mulReply.Result}");
-// --- Bước 7: Ba cơ chế chống "treo" ---
-// Cơ chế 1: Mã lỗi RPC (Chia cho 0)
+// Bước 7: Ba cơ chế chống "treo"
 try
 {
     await client.DivideAsync(new CalcRequest { A = 10, B = 0 });
@@ -22,7 +21,6 @@ catch (RpcException ex)
 {
     Console.WriteLine($"Divide(10, 0) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
 }
-// Cơ chế 2: Deadline (Quá hạn thời gian)
 try
 {
     await client.AddAsync(new CalcRequest { A = 1, B = 2 },
@@ -32,7 +30,6 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
 {
     Console.WriteLine($"Add voi deadline qua khu -> Loi RPC: {ex.StatusCode}");
 }
-// Cơ chế 3: Hủy yêu cầu (CancellationToken)
 using var cts = new CancellationTokenSource();
 cts.Cancel();
 try
@@ -43,4 +40,12 @@ try
 catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
 {
     Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}");
+}
+// Bước 8: Server streaming
+Console.WriteLine("\n--- Bang cuu chuong 7 (Server Streaming) ---");
+using var call = client.MultiplicationTable(
+    new TableRequest { Number = 7, DelayMs = 200 });
+await foreach (var row in call.ResponseStream.ReadAllAsync())
+{
+    Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
 }
