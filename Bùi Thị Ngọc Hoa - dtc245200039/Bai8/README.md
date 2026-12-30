@@ -7,6 +7,7 @@
 - **Tên project Docker Compose:** `opsdemo-dtc245200039` (Phần 2), `edusubmit-dtc245200039` (Phần 3)
 - **Tên node RabbitMQ:** `rabbit@rmq-dtc245200039`
 - **Môi trường:** `.NET 10.0.403`, Docker Desktop `4.88.1` (Engine `29.7.2`), `rabbitmq:3-management`, Windows PowerShell.
+- **Tài liệu vận hành (Runbook):** Xem chi tiết tại [VAN-HANH.md](VAN-HANH.md).
 
 ---
 
